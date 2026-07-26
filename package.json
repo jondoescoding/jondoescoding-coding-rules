@@ -1,15 +1,15 @@
 {
   "name": "jondoescoding-coding-rules",
-  "version": "2.12.0",
-  "description": "CLI tool to manage custom Cursor AI rule templates for enhanced AI-assisted development",
+  "version": "3.0.0",
+  "description": "Initialize repositories with Jonathan's Codex-ready coding standards and knowledge graph",
   "main": "bin/cli.js",
   "bin": {
     "jondoescoding-coding-rules": "./bin/cli.js"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
-  "keywords": ["cursor", "ai", "rules", "templates", "cli", "development", "coding-standards"],
+  "keywords": ["codex", "agents-md", "knowledge-graph", "cursor", "claude-code", "rules", "cli", "coding-standards"],
   "author": "Jonathan",
   "license": "MIT",
   "repository": {
@@ -22,11 +22,15 @@
   },
   "files": [
     "bin",
+    "blueprints",
+    "standards",
     "templates",
+    "docs",
+    "AGENTS.md",
     "README.md",
     "LICENSE"
   ],
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18.0.0"
   }
 }
