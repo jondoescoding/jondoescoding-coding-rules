@@ -1,302 +1,178 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("node:fs")
+const path = require("node:path")
 
-const IMPORT_CONFIGS = {
-  'cursor': {
-    dir: '.cursor/rules',
-    templates: path.join(__dirname, '../templates/cursor-rules'),
-    description: 'Cursor AI rules (.mdc files)'
+const root = path.resolve(__dirname, "..")
+const targetRoot = process.cwd()
+
+const CORE_FILES = [
+  ["blueprints/codex/AGENTS.md", "AGENTS.md"],
+  ["blueprints/codex/docs/index.md", "docs/index.md"],
+  ["standards/coding-practices.md", "docs/standards/coding-practices.md"],
+  ["standards/architecture.md", "docs/standards/architecture.md"],
+  ["standards/security.md", "docs/standards/security.md"],
+  ["standards/testing.md", "docs/standards/testing.md"],
+  ["standards/verification.md", "docs/standards/verification.md"],
+  ["standards/dependencies.md", "docs/standards/dependencies.md"],
+  ["standards/change-safety.md", "docs/standards/change-safety.md"],
+]
+
+const LEGACY_TARGETS = {
+  cursor: {
+    destination: ".cursor/rules",
+    source: "templates/cursor-rules",
   },
-  'claude-code': {
-    dir: '.claude',
-    templates: path.join(__dirname, '../templates/.claude'),  
-    description: 'Claude Code configuration files'
-  }
-};
-
-function ensureImportDirectory(importType) {
-  const config = IMPORT_CONFIGS[importType];
-  if (!config) {
-    console.error(`❌ Unknown import type: ${importType}`);
-    return false;
-  }
-  
-  if (!fs.existsSync(config.dir)) {
-    fs.mkdirSync(config.dir, { recursive: true });
-    console.log(`📁 Created ${config.dir} directory`);
-  }
-  return true;
+  "claude-code": {
+    destination: ".claude",
+    source: "templates/.claude",
+  },
 }
 
-function getAvailableTemplates(importType = 'cursor') {
-  const config = IMPORT_CONFIGS[importType];
-  if (!config) {
-    console.error(`❌ Unknown import type: ${importType}`);
-    return [];
-  }
-  
-  const templatesDir = config.templates;
-  if (!fs.existsSync(templatesDir)) {
-    console.error(`❌ No templates directory found for ${importType}: ${templatesDir}`);
-    return [];
-  }
-  
-  const templates = [];
-  
-  function scanDirectory(dir, prefix = '') {
-    const items = fs.readdirSync(dir);
-    
-    for (const item of items) {
-      const fullPath = path.join(dir, item);
-      const stat = fs.statSync(fullPath);
-      
-      if (stat.isDirectory()) {
-        // Recursively scan subdirectories
-        scanDirectory(fullPath, prefix ? `${prefix}/${item}` : item);
-      } else if (item.endsWith('.mdc') || item.endsWith('.md') || item.endsWith('.json')) {
-        // Add template with its path (support different file types)
-        const templateName = item.replace(/\.(mdc|md|json)$/, '');
-        const fullTemplateName = prefix ? `${prefix}/${templateName}` : templateName;
-        templates.push(fullTemplateName);
-      }
-    }
-  }
-  
-  scanDirectory(templatesDir);
-  return templates;
-}
-
-function installTemplate(templateName, importType = 'cursor') {
-  const config = IMPORT_CONFIGS[importType];
-  if (!config) {
-    console.error(`❌ Unknown import type: ${importType}`);
-    return false;
-  }
-  
-  // Find the actual template file (could be .mdc, .md, or .json)
-  const possibleExtensions = ['.mdc', '.md', '.json'];
-  let templatePath = null;
-  let actualExtension = '';
-  
-  for (const ext of possibleExtensions) {
-    const testPath = path.join(config.templates, `${templateName}${ext}`);
-    if (fs.existsSync(testPath)) {
-      templatePath = testPath;
-      actualExtension = ext;
-      break;
-    }
-  }
-  
-  if (!templatePath) {
-    console.error(`❌ Template '${templateName}' not found for ${importType}`);
-    return false;
-  }
-  
-  if (!ensureImportDirectory(importType)) {
-    return false;
-  }
-  
-  // Preserve folder structure instead of flattening
-  const templateParts = templateName.split('/');
-  const fileName = templateParts.pop(); // Get the actual filename
-  const folderPath = templateParts.join('/'); // Get the folder path
-  
-  // Create the full target directory path
-  const targetDir = folderPath ? path.join(config.dir, folderPath) : config.dir;
-  const targetPath = path.join(targetDir, `${fileName}${actualExtension}`);
-  
-  try {
-    // Ensure the target directory exists
-    if (folderPath) {
-      fs.mkdirSync(targetDir, { recursive: true });
-    }
-    
-    fs.copyFileSync(templatePath, targetPath);
-    const relativePath = folderPath ? `${folderPath}/${fileName}${actualExtension}` : `${fileName}${actualExtension}`;
-    console.log(`✅ Added ${relativePath} to your ${config.description.toLowerCase()}`);
-    return true;
-  } catch (error) {
-    console.error(`❌ Failed to install ${templateName}: ${error.message}`);
-    return false;
-  }
-}
-
-function showHelp() {
+function usage() {
   console.log(`
-🎯 JonDoesCoding Development Rules CLI
+JonDoesCoding Repository Standards
 
 Usage:
-  npx jondoescoding-coding-rules [options] [template-name]
+  jondoescoding-coding-rules init [--dry-run] [--force]
+  jondoescoding-coding-rules list
+  jondoescoding-coding-rules legacy --type <cursor|claude-code> [--all|template]
 
-Options:
-  --type <type>       Import type: 'cursor' (default) or 'claude-code'
-  --list, -l          List all available templates
-  --all              Install all available templates (both types if no --type specified)
-  --help, -h         Show this help message
-  <template-name>    Install a specific template
+Commands:
+  init      Install the Codex-ready AGENTS.md and linked standards graph.
+  list      List the standards included in the initialization bundle.
+  legacy    Install an existing Cursor or Claude Code template.
 
-Import Types:
-  cursor             Cursor AI rules (.mdc files) - Default
-  claude-code        Claude Code configuration files
-
-Examples:
-  npx jondoescoding-coding-rules --list --type cursor
-  npx jondoescoding-coding-rules --list --type claude-code
-  npx jondoescoding-coding-rules writing/scott-adams-writing-principles
-  npx jondoescoding-coding-rules --type cursor writing/scott-adams-writing-principles
-  npx jondoescoding-coding-rules --type claude-code python/config
-  npx jondoescoding-coding-rules --all --type cursor
-  npx jondoescoding-coding-rules --all                # Installs BOTH cursor and claude-code rules
-`);
+Safety:
+  Existing files are never overwritten unless --force is supplied.
+  --dry-run prints the planned paths without writing.
+`)
 }
 
-function listTemplates(importType = 'cursor') {
-  const config = IMPORT_CONFIGS[importType];
-  const templates = getAvailableTemplates(importType);
-  
-  if (templates.length === 0) {
-    console.log(`❌ No templates found for ${importType}`);
-    return;
+function copyFile(sourceRelative, destinationRelative, options) {
+  const source = path.join(root, sourceRelative)
+  const destination = path.join(targetRoot, destinationRelative)
+  const content = fs.readFileSync(source)
+
+  if (fs.existsSync(destination)) {
+    const existing = fs.readFileSync(destination)
+    if (existing.equals(content)) {
+      console.log(`unchanged  ${destinationRelative}`)
+      return "unchanged"
+    }
+    if (!options.force) {
+      console.error(`conflict   ${destinationRelative}`)
+      return "conflict"
+    }
   }
-  
-  console.log(`\n📋 Available ${config.description}:`);
-  
-  // Group templates by category
-  const grouped = {};
-  templates.forEach(template => {
-    const parts = template.split('/');
-    if (parts.length === 1) {
-      // Root level template
-      if (!grouped['Root']) grouped['Root'] = [];
-      grouped['Root'].push(template);
-    } else {
-      // Nested template
-      const category = parts.slice(0, -1).join('/');
-      if (!grouped[category]) grouped[category] = [];
-      grouped[category].push(template);
-    }
-  });
-  
-  // Display grouped templates
-  Object.keys(grouped).sort().forEach(category => {
-    if (category === 'Root') {
-      console.log('\n  📁 Core Templates:');
-    } else {
-      console.log(`\n  📁 ${category}:`);
-    }
-    grouped[category].forEach(template => {
-      const displayName = template.split('/').pop();
-      console.log(`    • ${template}`);
-    });
-  });
-  
-  console.log(`\n💡 Usage: npx jondoescoding-coding-rules --type ${importType} <template-name>`);
-  console.log(`   Example: npx jondoescoding-coding-rules --type ${importType} ${templates[0] || 'template-name'}\n`);
+
+  console.log(`${options.dryRun ? "would add" : "installed"}  ${destinationRelative}`)
+  if (!options.dryRun) {
+    fs.mkdirSync(path.dirname(destination), { recursive: true })
+    fs.writeFileSync(destination, content)
+  }
+  return "installed"
 }
 
-function installAllTemplates(importType = null) {
-  // If no specific type is provided, install both cursor and claude-code rules
-  if (importType === null) {
-    console.log('🚀 Installing all templates for both Cursor AI and Claude Code...\n');
-    
-    let totalInstalled = 0;
-    let totalTemplates = 0;
-    
-    // Install cursor rules
-    const cursorTemplates = getAvailableTemplates('cursor');
-    console.log('📦 Installing Cursor AI rules...');
-    let cursorInstalled = 0;
-    cursorTemplates.forEach(template => {
-      if (installTemplate(template, 'cursor')) {
-        cursorInstalled++;
-      }
-    });
-    totalInstalled += cursorInstalled;
-    totalTemplates += cursorTemplates.length;
-    
-    console.log(`✅ Cursor AI: ${cursorInstalled}/${cursorTemplates.length} templates installed\n`);
-    
-    // Install claude-code rules
-    const claudeTemplates = getAvailableTemplates('claude-code');
-    console.log('📦 Installing Claude Code configuration...');
-    let claudeInstalled = 0;
-    claudeTemplates.forEach(template => {
-      if (installTemplate(template, 'claude-code')) {
-        claudeInstalled++;
-      }
-    });
-    totalInstalled += claudeInstalled;
-    totalTemplates += claudeTemplates.length;
-    
-    console.log(`✅ Claude Code: ${claudeInstalled}/${claudeTemplates.length} templates installed`);
-    console.log(`\n🎉 Total: ${totalInstalled}/${totalTemplates} templates installed across both platforms`);
-    
-    return;
+function initialize(options) {
+  let conflicts = 0
+  for (const [source, destination] of CORE_FILES) {
+    if (copyFile(source, destination, options) === "conflict") conflicts++
   }
-  
-  // Original behavior for specific import type
-  const templates = getAvailableTemplates(importType);
-  let installed = 0;
-  
-  templates.forEach(template => {
-    if (installTemplate(template, importType)) {
-      installed++;
+  if (conflicts > 0) {
+    console.error(
+      `\nStopped with ${conflicts} conflict${conflicts === 1 ? "" : "s"}. Review the existing files or rerun with --force.`,
+    )
+    process.exitCode = 1
+    return
+  }
+  console.log(
+    `\n${options.dryRun ? "Plan complete" : "Repository standards initialized"}. Start at AGENTS.md.`,
+  )
+}
+
+function listStandards() {
+  for (const [, destination] of CORE_FILES.slice(2)) {
+    console.log(destination)
+  }
+}
+
+function discoverTemplates(directory, prefix = "") {
+  if (!fs.existsSync(directory)) return []
+  return fs.readdirSync(directory).flatMap((name) => {
+    const absolute = path.join(directory, name)
+    const relative = prefix ? `${prefix}/${name}` : name
+    if (fs.statSync(absolute).isDirectory()) {
+      return discoverTemplates(absolute, relative)
     }
-  });
-  
-  console.log(`\n🎉 Installed ${installed}/${templates.length} ${IMPORT_CONFIGS[importType].description.toLowerCase()}`);
+    return /\.(md|mdc|json)$/.test(name)
+      ? [relative.replace(/\.(md|mdc|json)$/, "")]
+      : []
+  })
+}
+
+function installLegacy(args, options) {
+  const typeIndex = args.indexOf("--type")
+  const type = typeIndex >= 0 ? args[typeIndex + 1] : undefined
+  const config = LEGACY_TARGETS[type]
+  if (!config) {
+    console.error("legacy requires --type cursor or --type claude-code")
+    process.exitCode = 1
+    return
+  }
+  const sourceRoot = path.join(root, config.source)
+  const available = discoverTemplates(sourceRoot)
+  const requested = args.includes("--all")
+    ? available
+    : args.filter((arg, index) => !arg.startsWith("--") && index !== typeIndex + 1)
+  if (requested.length === 0) {
+    for (const item of available) console.log(item)
+    return
+  }
+  for (const template of requested) {
+    const match = [".md", ".mdc", ".json"]
+      .map((extension) => `${template}${extension}`)
+      .find((candidate) => fs.existsSync(path.join(sourceRoot, candidate)))
+    if (!match) {
+      console.error(`missing    ${template}`)
+      process.exitCode = 1
+      continue
+    }
+    copyFile(
+      path.join(config.source, match),
+      path.join(config.destination, match),
+      options,
+    )
+  }
 }
 
 function main() {
-  const args = process.argv.slice(2);
-  
-  if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
-    showHelp();
-    return;
+  const args = process.argv.slice(2)
+  const command = args[0]
+  const options = {
+    dryRun: args.includes("--dry-run"),
+    force: args.includes("--force"),
   }
-  
-  // Parse --type parameter
-  let importType = 'cursor'; // default
-  const typeIndex = args.indexOf('--type');
-  if (typeIndex !== -1 && typeIndex + 1 < args.length) {
-    importType = args[typeIndex + 1];
-    // Remove --type and its value from args
-    args.splice(typeIndex, 2);
+
+  if (!command || command === "--help" || command === "-h" || command === "help") {
+    usage()
+    return
   }
-  
-  // Validate import type
-  if (!IMPORT_CONFIGS[importType]) {
-    console.error(`❌ Unknown import type: ${importType}`);
-    console.error(`Available types: ${Object.keys(IMPORT_CONFIGS).join(', ')}`);
-    return;
+  if (command === "init") {
+    initialize(options)
+    return
   }
-  
-  if (args.includes('--list') || args.includes('-l')) {
-    listTemplates(importType);
-    return;
+  if (command === "list") {
+    listStandards()
+    return
   }
-  
-  if (args.includes('--all')) {
-    // If --all is used without --type, install both cursor and claude-code
-    const hasTypeFlag = args.includes('--type');
-    installAllTemplates(hasTypeFlag ? importType : null);
-    return;
+  if (command === "legacy") {
+    installLegacy(args.slice(1), options)
+    return
   }
-  
-  // Install specific templates
-  const templatesToInstall = args.filter(arg => !arg.startsWith('--'));
-  
-  if (templatesToInstall.length === 0) {
-    console.error('❌ No templates specified');
-    showHelp();
-    return;
-  }
-  
-  templatesToInstall.forEach(templateName => {
-    installTemplate(templateName, importType);
-  });
+  console.error(`Unknown command: ${command}`)
+  usage()
+  process.exitCode = 1
 }
 
-main();
+main()
