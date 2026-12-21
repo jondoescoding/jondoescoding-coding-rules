@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { isoDayOf, type InstallStats } from "#features/install-stats";
-import { limits, rateLimits } from "./events.tokens.ts";
+import { clientRateLimits, limits, rateLimits, type RateWindow } from "./events.tokens.ts";
 import type { InstallEvent } from "./payload.ts";
-import { admissionCommands, countsFrom, verdictOf, type LimitedRoute } from "./rate-limit.ts";
+import { admissionCommands, clientSubject, countsFrom, verdictOf, type Admission, type LimitedRoute } from "./rate-limit.ts";
 import { agentsFrom, countOf, daysFrom } from "./tally.ts";
 
 export type StorageFailure = {
@@ -22,11 +22,16 @@ type Command = readonly string[];
 
 type Environment = Readonly<Record<string, string | undefined>>;
 
+export type Caller = {
+  readonly client: string;
+  readonly now: Date;
+};
+
 type Write = {
   readonly storage: Upstash;
   readonly route: LimitedRoute;
   readonly skill: string;
-  readonly now: Date;
+  readonly caller: Caller;
   readonly commands: readonly Command[];
 };
 
@@ -62,20 +67,32 @@ const pipeline = (storage: Upstash, commands: readonly Command[]) =>
 
 const key = (skill: string, name: string) => `skill:${skill}:${name}`;
 
-const guarded = ({ storage, route, skill, now, commands }: Write) =>
-  Effect.flatMap(pipeline(storage, admissionCommands({ route, skill, now })), (results) => {
-    const limited: Recorded = "rate-limited";
-    const recorded: Recorded = "recorded";
-    const verdict = verdictOf(countsFrom(results), rateLimits[route]);
-    return verdict.tag === "limited" ? Effect.succeed(limited) : Effect.as(pipeline(storage, commands), recorded);
-  });
+const admit = (storage: Upstash, admission: Admission, windows: readonly RateWindow[]) =>
+  Effect.map(pipeline(storage, admissionCommands(admission, windows)), (results) => verdictOf(countsFrom(results), windows));
 
-export const recordInstall = (storage: Upstash, event: InstallEvent, now: Date) =>
-  guarded({
+const limited: Recorded = "rate-limited";
+
+const recorded: Recorded = "recorded";
+
+const guardedBySkill = ({ storage, route, skill, caller, commands }: Write) =>
+  Effect.flatMap(admit(storage, { route, subject: skill, now: caller.now }, rateLimits[route]), (verdict) =>
+    verdict.tag === "limited" ? Effect.succeed(limited) : Effect.as(pipeline(storage, commands), recorded),
+  );
+
+const guarded = (write: Write) => {
+  const { storage, route, skill, caller } = write;
+  return Effect.flatMap(admit(storage, { route, subject: clientSubject(caller.client, skill), now: caller.now }, clientRateLimits[route]), (verdict) =>
+    verdict.tag === "limited" ? Effect.succeed(limited) : guardedBySkill(write),
+  );
+};
+
+export const recordInstall = (storage: Upstash, event: InstallEvent, caller: Caller) => {
+  const { now } = caller;
+  return guarded({
     storage,
     route: "install",
     skill: event.skill,
-    now,
+    caller,
     commands: [
       ["HINCRBY", key(event.skill, "installs:days"), isoDayOf(now), "1"],
       ["INCR", key(event.skill, "installs:total")],
@@ -85,15 +102,16 @@ export const recordInstall = (storage: Upstash, event: InstallEvent, now: Date) 
       ["SET", key(event.skill, "installs:last"), now.toISOString()],
     ],
   });
+};
 
-export const recordView = (storage: Upstash, skill: string, now: Date) =>
+export const recordView = (storage: Upstash, skill: string, caller: Caller) =>
   guarded({
     storage,
     route: "view",
     skill,
-    now,
+    caller,
     commands: [
-      ["HINCRBY", key(skill, "views:days"), isoDayOf(now), "1"],
+      ["HINCRBY", key(skill, "views:days"), isoDayOf(caller.now), "1"],
       ["INCR", key(skill, "views:total")],
     ],
   });

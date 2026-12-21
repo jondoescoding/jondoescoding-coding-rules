@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { folderUrl, paths, repository, type Skill } from "#features/catalogue";
 import { chipStyle, externalLink, interactive, text } from "#shared/design-system";
-import { CommandBox, plainCommand, wrapperCommand } from "#features/install";
 import { none } from "./skill.tokens.ts";
 import { color, duration, easing, fontSize, lineHeight, media, space, transition } from "../../shared/design-system/tokens.stylex.ts";
 
@@ -40,12 +39,6 @@ const Source = ({ skill }: DetailsProps) => (
 
 export const SkillAside = ({ skill }: DetailsProps) => (
   <aside {...stylex.props(styles.aside)}>
-    <div {...stylex.props(styles.group)}>
-      <h2 {...stylex.props(text.label)}>Install</h2>
-      <CommandBox command={wrapperCommand(skill.name)} label="Copy the install command" tone="raised" />
-      <p {...stylex.props(text.label)}>Or with the skills CLI</p>
-      <CommandBox command={plainCommand(skill.name)} label="Copy the skills CLI command" tone="quiet" />
-    </div>
     <div {...stylex.props(styles.group)}>
       <h2 {...stylex.props(text.label)}>Topics</h2>
       <ul {...stylex.props(styles.chips)}>
