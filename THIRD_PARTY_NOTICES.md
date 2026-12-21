@@ -1,11 +1,12 @@
 # Third-party notices
 
-This repository includes skills written by other people. They are copied from the projects below. The only change is added `metadata` fields (category, tags, source, and for the MIT skills author and license) in the frontmatter of each `SKILL.md`.
+This repository includes skills written by other people. They are copied from the projects below. Each section lists what was changed.
 
 ## Skills by Emil Kowalski
 
 - Source: https://github.com/emilkowalski/skills (commit `82d613b20ae1ef6e8c1951232d8f8edabf784f95`)
-- Licence: MIT
+- Licence: MIT. The upstream `LICENSE` file is copied unchanged into each folder below, as `LICENSE`.
+- Changes: `license: MIT` and a `metadata` map (category, tags, source, author, license) were added to the frontmatter of each `SKILL.md`. Nothing else was changed.
 - Files:
   - `skills/motion/gestures`
   - `skills/motion/animation-performance`
@@ -46,7 +47,7 @@ SOFTWARE.
 - Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
 - Licence file upstream: https://github.com/heydamir/unslop/blob/main/LICENSE
 - Files: `skills/design/unslop`
-- Changes: `category`, `tags` and `source` were added to the `metadata` map in the frontmatter of `SKILL.md`. Nothing else was changed, and every credit line in the files is kept as written.
+- Changes: `category`, `tags` and `source` were added to the `metadata` map in the frontmatter of `SKILL.md`. The folder upstream calls `references` is named `guides` here, and the paths in `SKILL.md` that point into it were updated to match. A sentence listing these changes was added after the credit line in `SKILL.md`. Nothing else was changed, and every credit line in the files is kept as written.
 
 The work is provided as is, without warranties, as set out in the licence.
 

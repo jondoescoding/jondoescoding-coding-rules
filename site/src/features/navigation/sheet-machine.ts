@@ -24,6 +24,10 @@ export const transitionSheet = (state: SheetState, event: SheetEvent): SheetStat
     case "release":
       if (state.tag !== "dragging") return state;
       return event.intent === "dismiss" ? closed : open;
+    default: {
+      const exhausted: never = event;
+      return exhausted;
+    }
   }
 };
 

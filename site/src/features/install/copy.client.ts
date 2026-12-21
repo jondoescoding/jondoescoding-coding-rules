@@ -4,9 +4,9 @@ import { copyMessages, initialCopy, startsWrite, transitionCopy, type CopyEvent 
 const copy = async (command: string): Promise<CopyEvent> => {
   try {
     await navigator.clipboard.writeText(command);
-    return "written";
+    return { tag: "written" };
   } catch {
-    return "denied";
+    return { tag: "denied" };
   }
 };
 
@@ -29,13 +29,13 @@ const startOne = (host: HTMLElement) => {
     void (async () => {
       send(await copy(command));
       timer = setTimeout(() => {
-        send("expire");
+        send({ tag: "expire" });
       }, copyOutcomeDuration);
     })();
   };
 
   button.addEventListener("click", () => {
-    send("press");
+    send({ tag: "press" });
   });
 };
 

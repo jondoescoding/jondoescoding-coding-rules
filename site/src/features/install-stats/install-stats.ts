@@ -66,11 +66,15 @@ export const parseInsightsReply = (value: unknown): InsightsReply | undefined =>
 
 export const isoDayOf = (date: Date): string => date.toISOString().slice(dayLength.isoStart, dayLength.isoEnd);
 
-export const recentDays = (days: readonly DayCount[], today: Date): readonly DayCount[] =>
+export const windowDates = (today: Date): readonly string[] =>
   Array.from({ length: statsWindow.days }, (_, index) => {
     const offset = statsWindow.days - statsWindow.lastOffset - index;
-    const date = isoDayOf(new Date(today.getTime() - offset * dayLength.milliseconds));
-    return { date, count: days.find((day) => day.date === date)?.count ?? empty };
+    return isoDayOf(new Date(today.getTime() - offset * dayLength.milliseconds));
   });
+
+export const fillDays = (days: readonly DayCount[], dates: readonly string[]): readonly DayCount[] =>
+  dates.map((date) => ({ date, count: days.find((day) => day.date === date)?.count ?? empty }));
+
+export const recentDays = (days: readonly DayCount[], today: Date): readonly DayCount[] => fillDays(days, windowDates(today));
 
 export const hasInstalls = (stats: InstallStats): boolean => stats.installs > empty;

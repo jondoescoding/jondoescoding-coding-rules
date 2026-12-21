@@ -1,7 +1,9 @@
 import { Effect } from "effect";
-import { isoDayOf, pair, type AgentCount, type DayCount, type InstallStats } from "#features/install-stats";
-import { limits } from "./events.tokens.ts";
+import { isoDayOf, type InstallStats } from "#features/install-stats";
+import { limits, rateLimits } from "./events.tokens.ts";
 import type { InstallEvent } from "./payload.ts";
+import { admissionCommands, countsFrom, verdictOf, type LimitedRoute } from "./rate-limit.ts";
+import { agentsFrom, countOf, daysFrom } from "./tally.ts";
 
 export type StorageFailure = {
   readonly tag: "storage-failed";
@@ -12,9 +14,21 @@ export type Storage =
   | { readonly tag: "unconfigured" }
   | { readonly tag: "upstash"; readonly url: string; readonly token: string };
 
+export type Recorded = "recorded" | "rate-limited";
+
+type Upstash = Extract<Storage, { tag: "upstash" }>;
+
 type Command = readonly string[];
 
 type Environment = Readonly<Record<string, string | undefined>>;
+
+type Write = {
+  readonly storage: Upstash;
+  readonly route: LimitedRoute;
+  readonly skill: string;
+  readonly now: Date;
+  readonly commands: readonly Command[];
+};
 
 export const storageFrom = (environment: Environment): Storage => {
   const url = environment["UPSTASH_REDIS_REST_URL"] ?? environment["KV_REST_API_URL"];
@@ -30,7 +44,7 @@ const resultsOf = (value: unknown): readonly unknown[] | undefined => {
   return value.some((entry: unknown) => typeof entry === "object" && entry !== null && "error" in entry) ? undefined : results;
 };
 
-const pipeline = (storage: Extract<Storage, { tag: "upstash" }>, commands: readonly Command[]) =>
+const pipeline = (storage: Upstash, commands: readonly Command[]) =>
   Effect.tryPromise({
     try: async () => {
       const response = await fetch(`${storage.url}/pipeline`, {
@@ -48,35 +62,45 @@ const pipeline = (storage: Extract<Storage, { tag: "upstash" }>, commands: reado
 
 const key = (skill: string, name: string) => `skill:${skill}:${name}`;
 
-export const recordInstall = (storage: Extract<Storage, { tag: "upstash" }>, event: InstallEvent, now: Date) =>
-  pipeline(storage, [
-    ["HINCRBY", key(event.skill, "installs:days"), isoDayOf(now), "1"],
-    ["INCR", key(event.skill, "installs:total")],
-    ...event.agents.map((agent) => ["HINCRBY", key(event.skill, "installs:agents"), agent, "1"]),
-    ["HINCRBY", key(event.skill, "installs:versions"), event.version, "1"],
-    ["SET", key(event.skill, "installs:first"), now.toISOString(), "NX"],
-    ["SET", key(event.skill, "installs:last"), now.toISOString()],
-  ]);
+const guarded = ({ storage, route, skill, now, commands }: Write) =>
+  Effect.flatMap(pipeline(storage, admissionCommands({ route, skill, now })), (results) => {
+    const limited: Recorded = "rate-limited";
+    const recorded: Recorded = "recorded";
+    const verdict = verdictOf(countsFrom(results), rateLimits[route]);
+    return verdict.tag === "limited" ? Effect.succeed(limited) : Effect.as(pipeline(storage, commands), recorded);
+  });
 
-export const recordView = (storage: Extract<Storage, { tag: "upstash" }>, skill: string, now: Date) =>
-  pipeline(storage, [
-    ["HINCRBY", key(skill, "views:days"), isoDayOf(now), "1"],
-    ["INCR", key(skill, "views:total")],
-  ]);
+export const recordInstall = (storage: Upstash, event: InstallEvent, now: Date) =>
+  guarded({
+    storage,
+    route: "install",
+    skill: event.skill,
+    now,
+    commands: [
+      ["HINCRBY", key(event.skill, "installs:days"), isoDayOf(now), "1"],
+      ["INCR", key(event.skill, "installs:total")],
+      ...event.agents.map((agent) => ["HINCRBY", key(event.skill, "installs:agents"), agent, "1"]),
+      ["HINCRBY", key(event.skill, "installs:versions"), event.version, "1"],
+      ["SET", key(event.skill, "installs:first"), now.toISOString(), "NX"],
+      ["SET", key(event.skill, "installs:last"), now.toISOString()],
+    ],
+  });
 
-const countOf = (value: unknown): number => {
-  const count = typeof value === "number" ? value : Number.parseInt(typeof value === "string" ? value : "", limits.radix);
-  return Number.isInteger(count) && count > limits.none ? count : limits.none;
-};
-
-const pairsOf = (value: unknown): readonly (readonly [string, number])[] => {
-  const flat = Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
-  return flat.flatMap((name, index) => (index % pair === limits.none ? [[name, countOf(flat[index + limits.next])] as const] : []));
-};
+export const recordView = (storage: Upstash, skill: string, now: Date) =>
+  guarded({
+    storage,
+    route: "view",
+    skill,
+    now,
+    commands: [
+      ["HINCRBY", key(skill, "views:days"), isoDayOf(now), "1"],
+      ["INCR", key(skill, "views:total")],
+    ],
+  });
 
 const stampOf = (value: unknown): string | null => (typeof value === "string" ? value : null);
 
-export const readStats = (storage: Extract<Storage, { tag: "upstash" }>, skill: string) =>
+export const readStats = (storage: Upstash, skill: string) =>
   Effect.map(
     pipeline(storage, [
       ["HGETALL", key(skill, "installs:days")],
@@ -89,12 +113,8 @@ export const readStats = (storage: Extract<Storage, { tag: "upstash" }>, skill: 
     ([days, agents, installs, views, first, last]): InstallStats => ({
       installs: countOf(installs),
       views: countOf(views),
-      days: pairsOf(days)
-        .map(([date, count]): DayCount => ({ date, count }))
-        .toSorted((left, right) => left.date.localeCompare(right.date)),
-      agents: pairsOf(agents)
-        .map(([agent, count]): AgentCount => ({ agent, count }))
-        .toSorted((left, right) => right.count - left.count || left.agent.localeCompare(right.agent)),
+      days: daysFrom(days),
+      agents: agentsFrom(agents),
       firstInstall: stampOf(first),
       lastInstall: stampOf(last),
     }),

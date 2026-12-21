@@ -26,6 +26,9 @@ const skillsDirectory = "skills";
 const pattern = `${skillsDirectory}/*/*/SKILL.md`;
 const frontmatter = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---\r?\n(?<body>[\s\S]*)$/v;
 const kebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/v;
+const licenceFile = "LICENSE";
+const bannedFolders = `${skillsDirectory}/**/references`;
+const mitText = ["MIT License", "Copyright (c)", "Permission is hereby granted"];
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -85,6 +88,45 @@ const parseSkill = (file: string, text: string): Parsed => {
   };
 };
 
+const readLicence = async (folder: string): Promise<string> => {
+  try {
+    const text = await readFile(path.join(repositoryRoot, folder, licenceFile), "utf8");
+    return text;
+  } catch {
+    return "";
+  }
+};
+
+const creditProblems = (skill: SkillFile, licence: string): readonly string[] => {
+  const { author } = skill.metadata;
+  if (author === undefined) return [];
+  const needsText = skill.license === "MIT" && !mitText.every((part) => licence.includes(part));
+  const needsCredit = skill.license?.startsWith("CC-BY") === true && !skill.body.includes(author);
+  return [
+    skill.license === null ? "a skill with an author must name its licence" : undefined,
+    skill.metadata["source"] === undefined ? "a skill with an author must name its source" : undefined,
+    needsText ? `an MIT skill by ${author} must keep the full licence text in a ${licenceFile} file beside SKILL.md` : undefined,
+    needsCredit ? `a Creative Commons skill must credit ${author} in SKILL.md` : undefined,
+  ].filter((problem) => problem !== undefined);
+};
+
+const checkCredit = (skill: SkillFile) =>
+  Effect.flatMap(
+    Effect.promise(async () => {
+      const licence = await readLicence(skill.folder);
+      return licence;
+    }),
+    (licence) => {
+      const problems = creditProblems(skill, licence);
+      return problems.length === 0 ? Effect.succeed(skill) : Effect.fail(new SkillFileError({ file: skill.file, problems }));
+    },
+  );
+
+const listBannedFolders = Effect.promise(async () => {
+  const folders = await Array.fromAsync(glob(bannedFolders, { cwd: repositoryRoot }));
+  return folders.map((folder) => new SkillFileError({ file: folder.replaceAll("\\", "/"), problems: ["skills may not have a references folder; name it guides"] }));
+});
+
 const listSkillFiles = Effect.tryPromise({
   try: async () => {
     const files = await Array.fromAsync(glob(pattern, { cwd: repositoryRoot }));
@@ -104,7 +146,7 @@ const loadSkill = (file: string) =>
     }),
     (text) => {
       const parsed = parseSkill(file, text);
-      return parsed.tag === "valid" ? Effect.succeed(parsed.skill) : Effect.fail(new SkillFileError({ file, problems: parsed.problems }));
+      return parsed.tag === "valid" ? checkCredit(parsed.skill) : Effect.fail(new SkillFileError({ file, problems: parsed.problems }));
     },
   );
 
@@ -126,6 +168,7 @@ export const loadSkillFiles = Effect.gen(function* loadSkillFiles() {
   const failures = results.flatMap((result) => (result._tag === "Failure" ? [result.failure] : []));
   const skills = results.flatMap((result) => (result._tag === "Success" ? [result.success] : []));
   const duplicates = duplicateNames(skills).map((name) => new SkillFileError({ file: pattern, problems: [`two skills are named "${name}"`] }));
-  const errors = [...failures, ...duplicates];
+  const banned = yield* listBannedFolders;
+  const errors = [...failures, ...duplicates, ...banned];
   return errors.length > 0 ? yield* Effect.fail(errors) : skills;
 });

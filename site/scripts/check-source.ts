@@ -34,6 +34,8 @@ const groups = new Set(["features", "shared"]);
 const hexColor = /#[0-9a-f]{6}\b/giv;
 const mediaQuery = "@media";
 const tokenFile = /\.(?:stylex|tokens|tla)\.ts$/v;
+const machineFile = "-machine.ts";
+const neverCheck = /:\s*never\s*=/v;
 const digit = /\d/v;
 const styleFactories = new Set(["create", "keyframes"]);
 const styleValueMessage = "style values with numbers belong in a token file";
@@ -140,6 +142,15 @@ const typeVisitor = (report: Report) =>
     },
   });
 
+const machineVisitor = (text: string, report: Report) =>
+  new Visitor({
+    SwitchStatement(node) {
+      const fallback = node.cases.find((option) => option.test === null);
+      const exhaustive = fallback !== undefined && neverCheck.test(text.slice(fallback.start, fallback.end));
+      if (!exhaustive) report(node.start, "exhaustive-machines", "end the switch with a default branch that assigns the value to never");
+    },
+  });
+
 const inspect = ({ file, text }: Source, verticals: ReadonlySet<string>): readonly Violation[] => {
   const parsed = parseSync(file, text);
   const vertical = verticalOf(file);
@@ -150,7 +161,8 @@ const inspect = ({ file, text }: Source, verticals: ReadonlySet<string>): readon
 
   for (const error of parsed.errors) report(0, "parse", error.message);
   for (const comment of parsed.comments) report(comment.start, "no-comments", "remove the comment and say it in the code");
-  const visitors = vertical === undefined ? [typeVisitor(report)] : [typeVisitor(report), boundaryVisitor(vertical, verticals, report), ...(tokenFile.test(file) ? [] : [numberVisitor(report)])];
+  const everywhere = [typeVisitor(report), ...(file.endsWith(machineFile) ? [machineVisitor(text, report)] : [])];
+  const visitors = vertical === undefined ? everywhere : [...everywhere, boundaryVisitor(vertical, verticals, report), ...(tokenFile.test(file) ? [] : [numberVisitor(report)])];
   for (const visitor of visitors) visitor.visit(parsed.program);
   return found;
 };
@@ -193,7 +205,7 @@ const describe = (sources: readonly Source[], violation: Violation) => {
 };
 
 const program = Effect.gen(function* checkSource() {
-  const scripts = yield* loadAll("{src,scripts}/**/*.{ts,tsx}");
+  const scripts = yield* loadAll("{src,scripts,test}/**/*.{ts,tsx}");
   const configs = yield* loadAll("*.config.ts");
   const stylesheets = yield* loadAll("src/**/*.css");
   const sources = [...scripts, ...configs];

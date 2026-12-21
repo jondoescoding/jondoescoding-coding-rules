@@ -2,12 +2,12 @@ import { initialIsland, startsLoad, transitionIsland, type IslandEvent, type Isl
 
 let island: IslandState = initialIsland;
 let previous: IslandState = initialIsland;
-let last: IslandEvent | null = null;
+let last: IslandEvent["tag"] | null = null;
 
 export const send = (event: IslandEvent) => {
   previous = island;
   island = transitionIsland(island, event);
-  last = event;
+  last = event.tag;
 };
 
 export const mountedIsFinal = () => previous.tag !== "mounted" || island.tag === "mounted";

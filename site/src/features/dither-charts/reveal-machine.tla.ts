@@ -2,12 +2,12 @@ import { animates, initialReveal, transitionReveal, type RevealEvent, type Revea
 
 let current: RevealState = initialReveal;
 let previous: RevealState = initialReveal;
-let last: RevealEvent | null = null;
+let last: RevealEvent["tag"] | null = null;
 
 export const send = (event: RevealEvent) => {
   previous = current;
   current = transitionReveal(current, event);
-  last = event;
+  last = event.tag;
 };
 
 export const settledIsFinal = () => previous.tag !== "settled" || current.tag === "settled";

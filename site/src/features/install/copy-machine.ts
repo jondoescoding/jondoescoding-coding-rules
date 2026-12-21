@@ -1,11 +1,11 @@
 export type CopyState = { readonly tag: "idle" } | { readonly tag: "copying" } | { readonly tag: "copied" } | { readonly tag: "refused" };
 
-export type CopyEvent = "press" | "written" | "denied" | "expire";
+export type CopyEvent = { readonly tag: "press" } | { readonly tag: "written" } | { readonly tag: "denied" } | { readonly tag: "expire" };
 
 export const initialCopy: CopyState = { tag: "idle" };
 
 export const transitionCopy = (state: CopyState, event: CopyEvent): CopyState => {
-  switch (event) {
+  switch (event.tag) {
     case "press":
       return state.tag === "copying" ? state : { tag: "copying" };
     case "written":
@@ -14,6 +14,10 @@ export const transitionCopy = (state: CopyState, event: CopyEvent): CopyState =>
       return state.tag === "copying" ? { tag: "refused" } : state;
     case "expire":
       return state.tag === "copied" || state.tag === "refused" ? { tag: "idle" } : state;
+    default: {
+      const exhausted: never = event;
+      return exhausted;
+    }
   }
 };
 

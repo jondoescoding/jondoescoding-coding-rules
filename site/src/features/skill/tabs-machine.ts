@@ -21,6 +21,10 @@ export const transitionTabs = (state: TabsState, event: TabsEvent): TabsState =>
       return { tag: other(state.tag) };
     case "edge":
       return { tag: event.edge === "first" ? "skill" : "insights" };
+    default: {
+      const exhausted: never = event;
+      return exhausted;
+    }
   }
 };
 

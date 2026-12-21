@@ -48,7 +48,7 @@ const run = (surface: Surface, duration: number) => {
     startedAt ??= now;
     const progress = Math.min(unit.one, (now - startedAt) / duration);
     draw(surface, progress);
-    if (progress >= unit.one) send("finish");
+    if (progress >= unit.one) send({ tag: "finish" });
     if (animates(state)) frame = requestAnimationFrame(tick);
   };
 
@@ -56,7 +56,7 @@ const run = (surface: Surface, duration: number) => {
     if (!animates(state)) draw(surface, unit.one);
   });
   observer.observe(surface.canvas);
-  send(reducedMotion() ? "skip" : "begin");
+  send({ tag: reducedMotion() ? "skip" : "begin" });
   if (animates(state)) frame = requestAnimationFrame(tick);
 
   return () => {

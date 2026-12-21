@@ -42,6 +42,10 @@ const lookUp = (engine: Engine, query: string): SearchCommand => {
     case "loading":
     case "unavailable":
       return { tag: "scan", query };
+    default: {
+      const exhausted: never = engine;
+      return exhausted;
+    }
   }
 };
 
@@ -75,6 +79,10 @@ export const transitionSearch = (state: SearchState, event: SearchEvent): Search
       return settled(state, "unavailable");
     case "answered":
       return answered(state, event.query, event.names);
+    default: {
+      const exhausted: never = event;
+      return exhausted;
+    }
   }
 };
 

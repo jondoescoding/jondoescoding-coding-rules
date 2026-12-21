@@ -24,6 +24,10 @@ export const transitionInsights = (state: InsightsState, event: InsightsEvent): 
       return state.tag === "loading" ? { tag: "failed" } : state;
     case "retry":
       return state.tag === "failed" ? { tag: "loading" } : state;
+    default: {
+      const exhausted: never = event;
+      return exhausted;
+    }
   }
 };
 

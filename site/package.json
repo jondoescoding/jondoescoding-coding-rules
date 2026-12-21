@@ -16,13 +16,14 @@
     "build": "node scripts/build.ts",
     "preview": "node scripts/serve.ts",
     "preview:worst": "node scripts/worst-case.ts",
-    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "lint": "oxlint --deny-warnings",
     "check:source": "node scripts/check-source.ts",
     "check:skills": "node scripts/validate-skills.ts",
     "verify:models": "node scripts/verify-models.ts",
+    "test": "node --test \"test/*.test.ts\"",
     "lighthouse": "node scripts/lighthouse.ts",
-    "check": "npm run check:skills && npm run typecheck && npm run lint && npm run check:source && npm run verify:models && npm run build"
+    "check": "npm run check:skills && npm run typecheck && npm run lint && npm run check:source && npm run test && npm run verify:models && npm run build"
   },
   "dependencies": {
     "effect": "4.2.1"
@@ -37,6 +38,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "chrome-launcher": "1.2.3",
     "d3-scale": "4.0.3",
     "lefthook": "2.3.3",

@@ -28,17 +28,20 @@
   ],
   "scripts": {
     "build": "vite build",
-    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "typecheck": "tsgo --noEmit",
     "lint": "oxlint --deny-warnings",
     "test": "node --test test/*.test.ts",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "verify:models": "node scripts/verify-models.ts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run verify:models && npm run build",
     "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "effect": "4.2.1",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
+    "tla": "0.0.24",
     "typescript": "7.1.2",
     "vite": "8.4.4"
   }

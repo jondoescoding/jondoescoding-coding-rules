@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import type { InsightsReply } from "#features/install-stats";
 import { cache, limits, status } from "./events.tokens.ts";
 import { parseInstall, parseSkill } from "./payload.ts";
-import { readStats, recordInstall, recordView, storageFrom, type Storage } from "./storage.ts";
+import { readStats, recordInstall, recordView, storageFrom, type Recorded, type Storage } from "./storage.ts";
 import { writeWideEvent, type WideEvent } from "./wide-event.ts";
 
 type Fields = Pick<WideEvent, "skill" | "agents" | "wrapperVersion" | "detail">;
@@ -39,9 +39,10 @@ const reply = ([code, outcome]: Outcome, body: unknown, fields: Fields = {}): Re
 
 const rejected = (reason: string) => reply([reason === "skill-unknown" ? status.notFound : status.badRequest, reason], { recorded: false, reason });
 
-const stored = <Failure extends { readonly detail: string }>(write: Effect.Effect<unknown, Failure>, fields: Fields) =>
+const stored = <Failure extends { readonly detail: string }>(write: Effect.Effect<Recorded, Failure>, fields: Fields) =>
   Effect.match(write, {
-    onSuccess: () => reply([status.ok, "recorded"], { recorded: true }, fields),
+    onSuccess: (outcome) =>
+      outcome === "recorded" ? reply([status.ok, outcome], { recorded: true }, fields) : reply([status.tooMany, outcome], { recorded: false, reason: outcome }, fields),
     onFailure: (failure) => reply([status.accepted, "storage-failed"], { recorded: false, reason: "storage-failed" }, { ...fields, detail: failure.detail }),
   });
 

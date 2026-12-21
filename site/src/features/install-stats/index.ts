@@ -8,4 +8,4 @@ export {
   type InsightsReply,
   type InstallStats,
 } from "./install-stats.ts";
-export { empty, pair } from "./stats.tokens.ts";
+export { empty } from "./stats.tokens.ts";

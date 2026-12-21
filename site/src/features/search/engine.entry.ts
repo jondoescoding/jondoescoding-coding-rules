@@ -1,4 +1,5 @@
 import MiniSearch from "minisearch";
+import { rankMatches } from "./rank.ts";
 import { searchAssets, searchEvents } from "./search.tokens.ts";
 import { searchBoost, searchFields, searchFuzziness, type SearchDocument } from "./search-options.tokens.ts";
 
@@ -14,8 +15,8 @@ const start = async () => {
   document.addEventListener(searchEvents.ask, (event) => {
     const query: unknown = event instanceof CustomEvent ? event.detail : undefined;
     if (typeof query !== "string") return;
-    const names = index.search(query, { prefix: true, fuzzy: searchFuzziness, boost: searchBoost }).map((result) => String(result.id));
-    announce(searchEvents.answer, { query, names });
+    const found = index.search(query, { prefix: true, fuzzy: searchFuzziness, boost: searchBoost }).map((result) => ({ name: String(result.id), score: result.score }));
+    announce(searchEvents.answer, { query, names: rankMatches(found, query) });
   });
 
   announce(searchEvents.ready);

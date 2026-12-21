@@ -1,5 +1,6 @@
 import { skillCount } from "#features/catalogue";
 import { detailOf, parseAnswer } from "./answer.ts";
+import { matchesText, rankMatches, termsOf } from "./rank.ts";
 import { rank, searchAssets, searchEvents } from "./search.tokens.ts";
 import { initialSearch, transitionSearch, type SearchCommand, type SearchEvent, type SearchState } from "./search-machine.ts";
 
@@ -29,8 +30,11 @@ const statusOf = (state: SearchState, total: number): string => {
   }
 };
 
-const scan = (rows: readonly HTMLElement[], query: string): readonly string[] =>
-  rows.filter((row) => (row.dataset["searchText"] ?? "").includes(query.toLowerCase())).map((row) => row.dataset["searchRow"] ?? "");
+const scan = (rows: readonly HTMLElement[], query: string): readonly string[] => {
+  const terms = termsOf(query);
+  const found = rows.filter((row) => matchesText(row.dataset["searchText"] ?? "", terms)).map((row) => ({ name: row.dataset["searchRow"] ?? "", score: rank.first }));
+  return rankMatches(found, query);
+};
 
 const render = ({ host, status, rows }: Parts, state: SearchState) => {
   host.dataset["search"] = state.view.tag === "matched" && state.view.names.length === rank.first ? "empty" : state.view.tag;

@@ -2,12 +2,12 @@ import { initialCopy, showsOutcome, startsWrite, transitionCopy, type CopyEvent,
 
 let copy: CopyState = initialCopy;
 let previous: CopyState = initialCopy;
-let last: CopyEvent | null = null;
+let last: CopyEvent["tag"] | null = null;
 
 export const send = (event: CopyEvent) => {
   previous = copy;
   copy = transitionCopy(copy, event);
-  last = event;
+  last = event.tag;
 };
 
 export const outcomeOnlyAfterAWrite = () => !showsOutcome(copy) || showsOutcome(previous) || previous.tag === "copying";

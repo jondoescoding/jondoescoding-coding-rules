@@ -26,21 +26,21 @@ export const startInsightsLoader = (root: Document) => {
     host.dataset["island"] = state.tag;
     if (startsLoad(before, state)) {
       inject(root, () => {
-        send("broke");
+        send({ tag: "broke" });
       });
     }
   };
 
   root.addEventListener(insightsEvents.tab, (event) => {
-    if (event instanceof CustomEvent && event.detail === insightsTab) send("open");
+    if (event instanceof CustomEvent && event.detail === insightsTab) send({ tag: "open" });
   });
 
   root.addEventListener(insightsEvents.mounted, () => {
-    send("arrived");
+    send({ tag: "arrived" });
   });
 
   host.querySelector("[data-island-retry]")?.addEventListener("click", () => {
-    send("retry");
+    send({ tag: "retry" });
   });
 };
 
