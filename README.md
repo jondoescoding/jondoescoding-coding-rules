@@ -1,76 +1,60 @@
-# JonDoesCoding Repository Standards
+# Jon's agent skills
 
-Use this repository to initialize a new codebase with Jonathan’s default coding, architecture, security, testing, verification, dependency, and change-safety standards.
+Skills I use with coding agents. Each one is a folder with a `SKILL.md` that an agent loads when the task matches. They work with any agent the [skills CLI](https://skills.sh) supports, such as Claude Code, OpenCode, Codex and Cursor.
 
-## Give this to Codex
+## Install
 
-Paste the repository URL and this instruction:
+One skill:
 
-```text
-Read the README in https://github.com/jondoescoding/jondoescoding-coding-rules.
-Initialize this repository with Jonathan's coding standards.
-Inspect the existing repo first, preserve its conventions and dirty changes,
-install the standards without overwriting conflicts, then adapt docs/index.md
-with project-specific architecture, commands, integrations, and verification.
-Keep AGENTS.md lean.
+```bash
+npx skills add jondoescoding/jondoescoding-coding-rules --skill <name>
 ```
 
-## Initialize a repository
+All of them:
 
-From the target repository:
-
-```powershell
-npx jondoescoding-coding-rules init --dry-run
-npx jondoescoding-coding-rules init
+```bash
+npx skills add jondoescoding/jondoescoding-coding-rules --skill '*'
 ```
 
-The dry run shows every path before writing. Normal initialization refuses to overwrite different existing files. Use `--force` only after reviewing those conflicts.
+Add `-g` to install for your user instead of the current project. To see what is in the repo without installing anything:
 
-## What gets installed
-
-```text
-AGENTS.md
-docs/
-  index.md
-  standards/
-    architecture.md
-    change-safety.md
-    coding-practices.md
-    dependencies.md
-    security.md
-    testing.md
-    verification.md
+```bash
+npx skills add jondoescoding/jondoescoding-coding-rules --list
 ```
 
-`AGENTS.md` is intentionally short. It routes agents into a linked knowledge graph, meaning a set of small Markdown concepts connected with normal links.
+## Skills
 
-## Standards
+Skills live in `skills/<category>/<skill-name>/SKILL.md`.
 
-- [Coding practices](standards/coding-practices.md): minimize cognitive load and unnecessary abstraction.
-- [Architecture](standards/architecture.md): UI, hooks, domain modules, adapters, and provider boundaries.
-- [Security](standards/security.md): server-derived identity, authorization, validation, rate limits, secrets, and safe errors.
-- [Testing](standards/testing.md): confidence over coverage and tests through stable interfaces.
-- [Verification](standards/verification.md): targeted checks, authoritative checks, builds, and real browser proof.
-- [Dependencies](standards/dependencies.md): reachable imports, official docs, and verified dead-code removal.
-- [Change safety](standards/change-safety.md): preserve dirty work, scope git actions, and record durable knowledge.
+| Category | Skill | What it does |
+| --- | --- | --- |
+| architecture | [vertical-codebase](skills/architecture/vertical-codebase) | Structure a frontend codebase by what the code does instead of by technical layer. |
+| design | [unslop](skills/design/unslop) | Turn AI-looking UI into a designed interface with its own character. |
+| loading-states | [skullet](skills/loading-states/skullet) | Build skeleton loading states that match the real content, so nothing shifts when data arrives. |
+| mobile | [mobile-native](skills/mobile/mobile-native) | Make a web app feel native on a phone with small CSS and meta-tag fixes. |
+| motion | [animation-performance](skills/motion/animation-performance) | Keep web animations inside the frame budget and find the cause of dropped frames. |
+| motion | [gestures](skills/motion/gestures) | Build drag, swipe and sheet interactions that track the finger and stay interruptible. |
+| motion | [interrupt-ui](skills/motion/interrupt-ui) | Find animations that jump, restart or block input when interrupted, and fix them. |
+| ui-audits | [break-ui](skills/ui-audits/break-ui) | Stress-test a piece of UI with worst-case data and report what broke. |
+| ui-audits | [fix-layout-shift](skills/ui-audits/fix-layout-shift) | Find and fix every layout shift in an app, on load and after interaction. |
+| verification | [tla-ts](skills/verification/tla-ts) | Model check TypeScript state machines and stateful logic with tla-ts. |
 
-These principles were extracted from the most mature conventions in Prompt Bank, then generalized so they do not assume its routes, vendors, database, or framework.
+## Credits
 
-## Existing Cursor and Claude templates
+Some of these skills are other people's work, copied here with their licence. Others are written by me around someone else's library or article.
 
-The older template library remains available:
+- [Emil Kowalski](https://github.com/emilkowalski/skills) wrote `gestures`, `animation-performance`, `interrupt-ui`, `mobile-native`, `fix-layout-shift` and `break-ui`. MIT licence.
+- [Damir Sokolovsky](https://github.com/heydamir/unslop) wrote `unslop`. CC BY 4.0 licence.
+- [Lochie Axon](https://github.com/lochie/skullet) made Skullet, the library the `skullet` skill is about.
+- [Dominik Dorfmeister](https://tkdodo.eu/blog/the-vertical-codebase) wrote The Vertical Codebase, the article the `vertical-codebase` skill is based on.
+- [Aiden Bai](https://github.com/aidenybai/tla-ts) made tla-ts, the tool the `tla-ts` skill is about.
 
-```powershell
-npx jondoescoding-coding-rules legacy --type cursor
-npx jondoescoding-coding-rules legacy --type cursor seo/seo-best-practices
-npx jondoescoding-coding-rules legacy --type claude-code --all
-```
+The full licence texts and attributions are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The only change made to the copied skills is added `metadata` in the frontmatter of each `SKILL.md`.
 
-## Develop
+## Archive
 
-```powershell
-npm test
-npm pack --dry-run
-```
+[archive/](archive) holds the previous command-line tool, jondoescoding-coding-rules v3. It is kept for reference and is not maintained.
 
-Start at [docs/index.md](docs/index.md) for this repository’s own knowledge graph.
+## Licence
+
+My own work in this repo is under the [LICENSE](LICENSE) file. The copied skills keep their original licences.
