@@ -1,0 +1,101 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "promise", "node"],
+  "options": {
+    "typeAware": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "settings": {
+    "react": { "version": "19.3" }
+  },
+  "ignorePatterns": ["dist", ".build", ".vercel", ".lighthouse", "node_modules"],
+  "rules": {
+    "eslint/no-magic-numbers": ["error", { "detectObjects": true, "ignoreArrayIndexes": false, "enforceConst": true }],
+    "eslint/curly": ["error", "multi-line"],
+    "unicorn/switch-case-braces": ["error", "avoid"],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports", "disallowTypeAnnotations": false }],
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
+    "react/function-component-definition": ["error", { "namedComponents": "arrow-function", "unnamedComponents": "arrow-function" }],
+    "react/no-multi-comp": ["error", { "ignoreStateless": true }],
+    "eslint/new-cap": ["error", { "capIsNew": false }],
+
+    "eslint/no-void": ["error", { "allowAsStatement": true }],
+    "eslint/no-use-before-define": ["error", { "functions": false, "variables": false }],
+    "eslint/no-underscore-dangle": ["error", { "allow": ["_tag"] }],
+
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "eslint/sort-keys": "off",
+    "eslint/sort-imports": "off",
+    "eslint/one-var": "off",
+    "eslint/no-ternary": "off",
+    "eslint/no-undefined": "off",
+    "eslint/default-case": "off",
+    "eslint/id-length": "off",
+    "unicorn/no-null": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "oxc/no-async-await": "off",
+    "import/consistent-type-specifier-style": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "import/no-namespace": "off",
+    "import/no-relative-parent-imports": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-props-no-spreading": "off",
+    "react/jsx-max-depth": "off",
+    "react/jsx-no-literals": "off",
+    "react/forbid-component-props": "off",
+    "react/only-export-components": "off",
+    "typescript/consistent-return": "off",
+    "typescript/explicit-function-return-type": "off",
+    "typescript/explicit-module-boundary-types": "off",
+    "typescript/prefer-readonly-parameter-types": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.stylex.ts", "**/*.tokens.ts", "**/*.tla.ts"],
+      "rules": { "eslint/no-magic-numbers": "off" }
+    },
+    {
+      "files": ["vite.config.ts"],
+      "rules": {
+        "import/no-default-export": "off",
+        "eslint/no-void": "off",
+        "node/callback-return": "off",
+        "import/no-named-as-default-member": "off",
+        "typescript/no-unsafe-assignment": "off"
+      }
+    },
+    {
+      "files": ["scripts/**", "vite.config.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "node/no-top-level-await": "off",
+        "node/no-sync": "off",
+        "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "detectObjects": true, "enforceConst": true }]
+      }
+    },
+    {
+      "files": ["src/events/**"],
+      "rules": { "import/no-nodejs-modules": "off", "node/no-process-env": "off" }
+    },
+    {
+      "files": ["src/**/*.entry.ts", "src/**/*.entry.tsx"],
+      "rules": { "node/no-top-level-await": "off" }
+    },
+    {
+      "files": ["src/app/document.tsx"],
+      "rules": { "react/no-danger": "off" }
+    }
+  ]
+}

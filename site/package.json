@@ -1,0 +1,56 @@
+{
+  "name": "jondoescoding-skills-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24"
+  },
+  "imports": {
+    "#*": "./src/*/index.ts"
+  },
+  "scripts": {
+    "dev": "node scripts/catalogue.ts && vite",
+    "build": "node scripts/build.ts",
+    "preview": "node scripts/serve.ts",
+    "preview:worst": "node scripts/worst-case.ts",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "check:source": "node scripts/check-source.ts",
+    "check:skills": "node scripts/validate-skills.ts",
+    "verify:models": "node scripts/verify-models.ts",
+    "lighthouse": "node scripts/lighthouse.ts",
+    "check": "npm run check:skills && npm run typecheck && npm run lint && npm run check:source && npm run verify:models && npm run build"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@huggingface/transformers": "4.3.2",
+    "@stylexjs/stylex": "0.19.2",
+    "@stylexjs/unplugin": "0.19.2",
+    "@types/d3-scale": "4.0.9",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "chrome-launcher": "1.2.3",
+    "d3-scale": "4.0.3",
+    "lefthook": "2.3.3",
+    "lighthouse": "13.9.1",
+    "marked": "18.4.2",
+    "minisearch": "7.2.0",
+    "oxc-parser": "0.163.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "skullet": "0.0.3",
+    "tla": "0.0.24",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "yaml": "2.9.1"
+  }
+}

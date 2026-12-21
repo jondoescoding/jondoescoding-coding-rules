@@ -4,7 +4,15 @@ Skills I use with coding agents. Each one is a folder with a `SKILL.md` that an 
 
 ## Install
 
+Browse them at https://jondoescoding-skills.vercel.app.
+
 One skill:
+
+```bash
+npx jondoescoding-skills add <name>
+```
+
+That command runs the skills CLI for you and sends one anonymous install count (see [packages/jondoescoding-skills](packages/jondoescoding-skills)). It is not on npm yet. The plain skills CLI works today:
 
 ```bash
 npx skills add jondoescoding/jondoescoding-coding-rules --skill <name>
@@ -50,6 +58,13 @@ Some of these skills are other people's work, copied here with their licence. Ot
 - [Aiden Bai](https://github.com/aidenybai/tla-ts) made tla-ts, the tool the `tla-ts` skill is about.
 
 The full licence texts and attributions are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The only change made to the copied skills is added `metadata` in the frontmatter of each `SKILL.md`.
+
+## Website and install command
+
+- [site/](site) is the catalogue website. It is built from the `skills/` folder, so merging a skill updates the site. See [site/README.md](site/README.md).
+- [packages/jondoescoding-skills](packages/jondoescoding-skills) is the `jondoescoding-skills` npm package behind the install command.
+
+Every `SKILL.md` needs `name` (matching its folder), `description` and a `metadata` map of strings. CI checks this.
 
 ## Archive
 

@@ -1,0 +1,33 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: skills
+      root: site/
+      run: npm run check:skills
+    - name: site typecheck
+      root: site/
+      run: npm run typecheck
+    - name: site lint
+      root: site/
+      run: npm run lint
+    - name: site source rules
+      root: site/
+      run: npm run check:source
+    - name: wrapper typecheck
+      root: packages/jondoescoding-skills/
+      run: npm run typecheck
+    - name: wrapper lint
+      root: packages/jondoescoding-skills/
+      run: npm run lint
+
+pre-push:
+  jobs:
+    - name: models
+      root: site/
+      run: npm run verify:models
+    - name: site build
+      root: site/
+      run: npm run build
+    - name: wrapper tests
+      root: packages/jondoescoding-skills/
+      run: npm test

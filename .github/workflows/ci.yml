@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: site/node_modules/@huggingface/transformers/.cache
+          key: embedding-model-all-MiniLM-L6-v2-q8
+      - run: npm ci
+      - run: npm run check:skills
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:source
+      - run: npm run verify:models
+      - run: npm run build
+      - run: npm run lighthouse
+
+  wrapper:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/jondoescoding-skills
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/jondoescoding-skills/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm pack --dry-run

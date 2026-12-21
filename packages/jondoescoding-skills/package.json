@@ -1,0 +1,45 @@
+{
+  "name": "jondoescoding-skills",
+  "version": "0.1.0",
+  "description": "Install one of Jon's agent skills with a single command.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "jondoescoding-skills": "bin/jondoescoding-skills.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jondoescoding/jondoescoding-coding-rules.git",
+    "directory": "packages/jondoescoding-skills"
+  },
+  "homepage": "https://jondoescoding-skills.vercel.app",
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "opencode",
+    "codex"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "test": "node --test test/*.test.ts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "effect": "4.2.1",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}
