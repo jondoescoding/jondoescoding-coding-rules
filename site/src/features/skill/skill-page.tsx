@@ -3,7 +3,8 @@ import { paths, type Catalogue, type Skill } from "#features/catalogue";
 import { Container, interactive, text } from "#shared/design-system";
 import { Glyph } from "#features/glyph";
 import { InsightsPanel } from "#features/insights";
-import { color, fontFamily, grid, measure, media, place, space } from "../../shared/design-system/tokens.stylex.ts";
+import { InstallPanel } from "#features/install";
+import { color, fontFamily, grid, measure, media, space } from "../../shared/design-system/tokens.stylex.ts";
 import { SkillAside } from "./skill-aside.tsx";
 import { RelatedSkills, SkillBody } from "./skill-body.tsx";
 import { Tabs } from "./tabs.tsx";
@@ -23,8 +24,8 @@ const styles = stylex.create({
     gridTemplateColumns: { default: grid.one, [media.lg]: grid.skill },
     alignItems: "start",
   },
-  main: { minWidth: space.none, order: { default: place.second, [media.lg]: place.first } },
-  aside: { order: { default: place.first, [media.lg]: place.second }, minWidth: space.none },
+  main: { minWidth: space.none },
+  aside: { minWidth: space.none },
 });
 
 type SkillPageProps = {
@@ -61,6 +62,7 @@ export const SkillPage = ({ catalogue, skill }: SkillPageProps) => (
           <p {...stylex.props(text.body, styles.lead)}>{skill.summary}</p>
         </div>
       </div>
+      <InstallPanel skill={skill.name} />
       <div {...stylex.props(styles.layout)}>
         <div {...stylex.props(styles.main)}>
           <Tabs

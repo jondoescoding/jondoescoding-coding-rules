@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Effect } from "effect";
 import type { InsightsReply } from "#features/install-stats";
-import { cache, limits, status } from "./events.tokens.ts";
+import { addressOf, clientKeyOf } from "./client-key.ts";
+import { cache, clientHeaders, limits, status, unknownClient } from "./events.tokens.ts";
 import { parseInstall, parseSkill } from "./payload.ts";
 import { readStats, recordInstall, recordView, storageFrom, type Recorded, type Storage } from "./storage.ts";
 import { writeWideEvent, type WideEvent } from "./wide-event.ts";
@@ -22,6 +23,7 @@ type Input = {
   readonly query: URLSearchParams;
   readonly storage: Storage;
   readonly known: readonly string[];
+  readonly client: string;
   readonly now: Date;
 };
 
@@ -49,24 +51,24 @@ const stored = <Failure extends { readonly detail: string }>(write: Effect.Effec
 const install: Route = {
   name: "install",
   method: "POST",
-  answer: ({ body, storage, known, now }) => {
+  answer: ({ body, storage, known, client, now }) => {
     const parsed = parseInstall(body, known);
     if (parsed.tag === "invalid") return Effect.succeed(rejected(parsed.reason));
     const fields = { skill: parsed.value.skill, agents: parsed.value.agents, wrapperVersion: parsed.value.version };
     if (storage.tag === "unconfigured") return Effect.succeed(reply([status.accepted, "storage-unconfigured"], { recorded: false, reason: "storage-unconfigured" }, fields));
-    return stored(recordInstall(storage, parsed.value, now), fields);
+    return stored(recordInstall(storage, parsed.value, { client, now }), fields);
   },
 };
 
 const view: Route = {
   name: "view",
   method: "POST",
-  answer: ({ body, storage, known, now }) => {
+  answer: ({ body, storage, known, client, now }) => {
     const parsed = parseSkill(body, known);
     if (parsed.tag === "invalid") return Effect.succeed(reply([status.accepted, parsed.reason], { recorded: false, reason: parsed.reason }));
     const fields = { skill: parsed.value };
     if (storage.tag === "unconfigured") return Effect.succeed(reply([status.accepted, "storage-unconfigured"], { recorded: false, reason: "storage-unconfigured" }, fields));
-    return stored(recordView(storage, parsed.value, now), fields);
+    return stored(recordView(storage, parsed.value, { client, now }), fields);
   },
 };
 
@@ -107,10 +109,18 @@ const readBody = (request: IncomingMessage) =>
     catch: (cause) => (cause instanceof RangeError ? "body-too-large" : "body-invalid"),
   });
 
+const clientOf = (request: IncomingMessage, storage: Storage, now: Date): string => {
+  if (storage.tag === "unconfigured") return unknownClient;
+  const header = clientHeaders.map((name) => request.headers[name]).find((value) => value !== undefined);
+  return clientKeyOf(addressOf(header), storage.token, now);
+};
+
 const answerFor = (route: Route, request: IncomingMessage, known: readonly string[]): Effect.Effect<Reply> => {
   if (request.method !== route.method) return Effect.succeed(reply([status.methodNotAllowed, "method-not-allowed"], { reason: "method-not-allowed" }));
   const { searchParams } = new URL(request.url ?? "/", "http://localhost");
-  const input = (body?: unknown): Input => ({ body, query: searchParams, storage: storageFrom(process.env), known, now: new Date() });
+  const storage = storageFrom(process.env);
+  const now = new Date();
+  const input = (body?: unknown): Input => ({ body, query: searchParams, storage, known, client: clientOf(request, storage, now), now });
   if (route.method === "GET") return route.answer(input());
   return Effect.matchEffect(readBody(request), {
     onSuccess: (body) => route.answer(input(body)),

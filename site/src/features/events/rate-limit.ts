@@ -1,4 +1,4 @@
-import { rate, rateLimits, type RateWindow } from "./events.tokens.ts";
+import { rate, type rateLimits, type RateWindow } from "./events.tokens.ts";
 import { countOf } from "./tally.ts";
 
 export type LimitedRoute = keyof typeof rateLimits;
@@ -7,17 +7,19 @@ export type Verdict = { readonly tag: "admitted" } | { readonly tag: "limited"; 
 
 export type Admission = {
   readonly route: LimitedRoute;
-  readonly skill: string;
+  readonly subject: string;
   readonly now: Date;
 };
 
+export const clientSubject = (client: string, skill: string): string => `client:${client}:${skill}`;
+
 export const bucketOf = (now: Date, seconds: number): number => Math.floor(now.getTime() / (seconds * rate.millisecondsPerSecond));
 
-export const rateKey = ({ route, skill, now }: Admission, window: RateWindow): string =>
-  `rate:${route}:${skill}:${window.name}:${String(bucketOf(now, window.seconds))}`;
+export const rateKey = ({ route, subject, now }: Admission, window: RateWindow): string =>
+  `rate:${route}:${subject}:${window.name}:${String(bucketOf(now, window.seconds))}`;
 
-export const admissionCommands = (admission: Admission): readonly (readonly string[])[] =>
-  rateLimits[admission.route].flatMap((window) => {
+export const admissionCommands = (admission: Admission, windows: readonly RateWindow[]): readonly (readonly string[])[] =>
+  windows.flatMap((window) => {
     const key = rateKey(admission, window);
     return [
       ["INCR", key],

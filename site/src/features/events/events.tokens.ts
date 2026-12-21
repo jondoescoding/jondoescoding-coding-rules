@@ -10,7 +10,7 @@ export type RateWindow = {
   readonly cap: number;
 };
 
-export const rate = { first: 0, commandsPerWindow: 2, expiryFactor: 2, millisecondsPerSecond: 1000 } as const;
+export const rate = { first: 0, commandsPerWindow: 2, expiryFactor: 2, millisecondsPerSecond: 1000, clientKeyLength: 16 } as const;
 
 export const rateLimits = {
   install: [
@@ -22,6 +22,21 @@ export const rateLimits = {
     { name: "day", seconds: 86_400, cap: 20_000 },
   ],
 } as const satisfies Readonly<Record<string, readonly RateWindow[]>>;
+
+export const clientRateLimits = {
+  install: [
+    { name: "minute", seconds: 60, cap: 3 },
+    { name: "day", seconds: 86_400, cap: 10 },
+  ],
+  view: [
+    { name: "minute", seconds: 60, cap: 10 },
+    { name: "day", seconds: 86_400, cap: 100 },
+  ],
+} as const satisfies Readonly<Record<keyof typeof rateLimits, readonly RateWindow[]>>;
+
+export const unknownClient = "unknown";
+
+export const clientHeaders = ["x-real-ip", "x-forwarded-for"] as const;
 
 export const unspecifiedAgent = "unspecified";
 

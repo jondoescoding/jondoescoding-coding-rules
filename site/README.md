@@ -21,9 +21,9 @@ The build reads every `SKILL.md`, embeds it with a small sentence model to work 
 
 `/api/install`, `/api/view` and `/api/insights` are Vercel Functions that keep counters in Upstash Redis. They read `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Without them the site still works and the Insights tab says counting is off.
 
-Installs and page views are capped per skill: 20 installs a minute and 2,000 a day, 120 views a minute and 20,000 a day. A request past a cap gets a 429 and is not counted. The cap is one counter per skill and time window, so nothing about the caller is stored.
+Installs and page views are capped per skill: 20 installs a minute and 2,000 a day, 120 views a minute and 20,000 a day. One caller is also capped per skill: 3 installs a minute and 10 a day, 10 views a minute and 100 a day. A request past a cap gets a 429 and is not counted.
 
-Stored per skill: installs per day, installs per agent, installs per package version, page views per day, and the first and last install time. No IP address or other personal data is stored or logged. Each request writes one JSON line to stdout.
+Stored per skill: installs per day, installs per agent, installs per package version, page views per day, and the first and last install time. No IP address is stored or logged. To cap one caller, the API makes a keyed hash (HMAC-SHA-256 with a server secret) of the calling address and the date, keeps the first 16 characters as a counter name, and lets that counter expire within two days. The hash changes every day and is never written to the logs. Each request writes one JSON line to stdout.
 
 ## Rules the checks enforce
 
