@@ -1,5 +1,9 @@
 node_modules
 dist
+packages/*/bin
+.build
 .vercel
+.lighthouse
 .env*
 *.log
+*.tgz

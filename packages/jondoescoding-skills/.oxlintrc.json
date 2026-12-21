@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
+  "options": {
+    "typeAware": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "ignorePatterns": ["bin", "node_modules"],
+  "rules": {
+    "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "detectObjects": true, "enforceConst": true }],
+    "eslint/curly": ["error", "multi-line"],
+    "unicorn/switch-case-braces": ["error", "avoid"],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports", "disallowTypeAnnotations": false }],
+    "eslint/no-use-before-define": ["error", { "functions": false, "variables": false }],
+    "eslint/no-underscore-dangle": ["error", { "allow": ["_tag"] }],
+
+    "eslint/sort-keys": "off",
+    "eslint/sort-imports": "off",
+    "eslint/one-var": "off",
+    "eslint/no-ternary": "off",
+    "eslint/no-undefined": "off",
+    "eslint/default-case": "off",
+    "eslint/id-length": "off",
+    "unicorn/no-null": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "oxc/no-async-await": "off",
+    "import/consistent-type-specifier-style": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "import/no-namespace": "off",
+    "import/no-nodejs-modules": "off",
+    "import/no-relative-parent-imports": "off",
+    "node/no-top-level-await": "off",
+    "node/no-process-env": "off",
+    "typescript/consistent-return": "off",
+    "typescript/explicit-function-return-type": "off",
+    "typescript/explicit-module-boundary-types": "off",
+    "typescript/prefer-readonly-parameter-types": "off"
+  },
+  "overrides": [
+    {
+      "files": ["vite.config.ts"],
+      "rules": { "import/no-default-export": "off" }
+    }
+  ]
+}
