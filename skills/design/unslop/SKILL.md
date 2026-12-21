@@ -13,7 +13,7 @@ metadata:
 
 # Unslop
 
-unslop was created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the Unslopping series on X. It is licensed under CC BY 4.0, so keep this credit in any copy or adaptation.
+unslop was created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the Unslopping series on X. It is licensed under CC BY 4.0, so keep this credit in any copy or adaptation. Changes in this copy: the folder upstream calls `references` is named `guides` and every path into it was updated, and `category`, `tags` and `source` were added to the frontmatter.
 
 Vibecoded UI fails in the same predictable ways. Every surface glows, every label has an emoji, spacing is whatever the model typed that day, and the copy shouts. Unslopping fixes the craft and keeps the product. The features, content and order of sections stay. What changes is that every size, color, word and image becomes deliberate.
 
@@ -31,7 +31,7 @@ Work like a designer doing a redline pass, one layer at a time, across the whole
 - **Text on calm space.** The headline sits on a part of the image or layout that was left empty for it, short and specific, with one primary and one secondary action and nothing stacked under them.
 - **Real product, real material.** Previews look like the real app with plausible data, and objects look like real things with weight, light and shadow.
 
-Which visual styles tend to work, and which fail, is in [references/visuals.md](references/visuals.md). Finished examples to learn from are in [references/refs.md](references/refs.md), and code treatments like drawing an image in glyphs are in [references/effects.md](references/effects.md).
+Which visual styles tend to work, and which fail, is in [guides/visuals.md](guides/visuals.md). Finished examples to learn from are in [guides/refs.md](guides/refs.md), and code treatments like drawing an image in glyphs are in [guides/effects.md](guides/effects.md).
 
 ## Run it
 
@@ -39,7 +39,7 @@ Which visual styles tend to work, and which fail, is in [references/visuals.md](
    - Only a link to a live site, no code? Save the page with `node <skill folder>/scripts/snapshot.mjs <url> unslop/original.html` and work on a copy of that file. A local HTML file works in place of the URL. Add `--dark` or `--light` to match the theme the user sees. It also saves `original.live.png`, a screenshot of the live page, so render the saved copy and compare the two before you start. The script scrolls through the page first, so lazy-loaded sections and images are captured. Animated backgrounds drawn by scripts do not survive, so describe them in the audit from the live page.
    - Only a screenshot? Rebuild the screen as one static HTML file first, matching it closely, and treat that as the original.
    - In both cases the result is a redesigned page in code that the user can hand to whoever owns the real site, so say that in the report.
-2. **Audit.** Go through [references/signs.md](references/signs.md) and list every sign you find, one line each with where it lives. If the screen is in Arabic, Persian, Urdu or Hebrew, or should be, read [references/rtl.md](references/rtl.md) first. Its rules win where they differ from the passes. If it is in Korean, Japanese or Chinese, read [references/cjk.md](references/cjk.md) first, the same way.
+2. **Audit.** Go through [guides/signs.md](guides/signs.md) and list every sign you find, one line each with where it lives. If the screen is in Arabic, Persian, Urdu or Hebrew, or should be, read [guides/rtl.md](guides/rtl.md) first. Its rules win where they differ from the passes. If it is in Korean, Japanese or Chinese, read [guides/cjk.md](guides/cjk.md) first, the same way.
 3. **Decide how much to change.** Read the audit honestly before planning anything.
    - **Heavy slop**, many signs across color, type, icons and copy. Run the full process below.
    - **Light slop**, a screen that is mostly designed with a few signs left. Polish mode. Fix only what the audit found, take the direction from the existing brand instead of inventing a new one, and keep the palette, type, layout and visual. Bigger ideas, like a moment that is missing or a scene for the hero, go into the report as suggestions, not changes.
@@ -52,7 +52,7 @@ Which visual styles tend to work, and which fail, is in [references/visuals.md](
 
 Keep a run quick. Render the screen to check it at most three times. When the screen needs a generated image, show the prompt, the model and the size together with the direction in step 4. Generation can cost money, so ask even when the user said to just do it. Once they agree, start it and keep doing the first passes while it runs, instead of waiting for it.
 
-Exact values for every pass live in [references/tokens.md](references/tokens.md).
+Exact values for every pass live in [guides/tokens.md](guides/tokens.md).
 
 ## Direction
 
@@ -164,9 +164,9 @@ If the product already has a real brand, like a logo file, a color or a typeface
 - With an image generation tool, the first choice for a landing hero is a scene from the world in the direction, generated wide enough to sit behind the whole hero, with calm empty space where the text goes. It carries the color and the mood, and the chrome stays quiet over it.
 - Under the scene, or as the visual when there is no tool, show the product. Build a preview in code of what the page already promises, with the project's components or careful HTML and plausible data, like the main screen, one key card or the result the product produces. Showing what the copy already claims is not inventing a feature. In a scene hero it rises from the bottom edge and runs past it.
 - The product view carries a moment, not just a plain card. A rendered object inside it, like a payment card on a figure, a rich chart or a small object from the world. These are kinds of objects, so using one that fits is fine.
-- Before this pass, look at the references in [references/refs.md](references/refs.md). Take qualities from them, like composition, light, restraint and how the moment is placed, never their subject or layout.
+- Before this pass, look at the references in [guides/refs.md](guides/refs.md). Take qualities from them, like composition, light, restraint and how the moment is placed, never their subject or layout.
 - Rendered objects and scenes come from an image generation tool when you have one. If you do not, build what you can in code, write the prompts for the rest and leave empty slots of the right size.
-- How to pick the subject, the prompt recipe and how to place the image are in [references/visuals.md](references/visuals.md). Read it before this pass.
+- How to pick the subject, the prompt recipe and how to place the image are in [guides/visuals.md](guides/visuals.md). Read it before this pass.
 
 ## 9. Motion
 
@@ -179,7 +179,7 @@ If the product already has a real brand, like a logo file, a color or a typeface
 
 ## Story video
 
-A short video where the screen unslops itself step by step, with red redlines on the slop. Look at [refs/story-dashboard-frames.webp](references/refs/story-dashboard-frames.webp) before you build it, eight frames from it in order. That video went viral, and this is how it works:
+A short video where the screen unslops itself step by step, with red redlines on the slop. Look at [refs/story-dashboard-frames.webp](guides/refs/story-dashboard-frames.webp) before you build it, eight frames from it in order. That video went viral, and this is how it works:
 
 - **Nothing is swapped, everything morphs.** One page, and each step only changes CSS, so padding, gaps, sizes, colors, radii and shadows tween from the old value to the new one in place. You see the spacing open up, the purple drain out, the corners soften.
 - **A wave.** Elements start a few dozen milliseconds apart from the top left down, so a change runs across the screen instead of everything flipping at once.
@@ -228,8 +228,8 @@ It adds a few minutes, so make it only when the user wants it.
 - [ ] No emoji left in the interface
 - [ ] One icon set at one size and stroke
 - [ ] Type chosen for the character, weights 400 to 600, no uppercase tracked labels, no italic, no negative tracking on small text
-- [ ] Right to left screens follow [references/rtl.md](references/rtl.md): `dir` and `lang` set, logical properties, the layout mirrored, directional icons flipped, mixed text isolated, one digit system, zero letter spacing on Arabic
-- [ ] Korean, Japanese and Chinese screens follow [references/cjk.md](references/cjk.md): `lang` set, a family drawn for the script and loaded, no italic, line breaking set for the script
+- [ ] Right to left screens follow [guides/rtl.md](guides/rtl.md): `dir` and `lang` set, logical properties, the layout mirrored, directional icons flipped, mixed text isolated, one digit system, zero letter spacing on Arabic
+- [ ] Korean, Japanese and Chinese screens follow [guides/cjk.md](guides/cjk.md): `lang` set, a family drawn for the script and loaded, no italic, line breaking set for the script
 - [ ] No exclamation marks, no trailing periods on short strings, no greeting headline, no unverified claims
 - [ ] Numbers in one format with tabular figures
 - [ ] Nested radii add up

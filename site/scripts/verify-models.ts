@@ -18,7 +18,8 @@ const root = path.join(import.meta.dirname, "..");
 const models = "src/**/*.tla.ts";
 const checker = ["node_modules/tla/dist/cli.js", models, "-noTE"];
 const passed = /Model checking completed\. No error has been found\./gv;
-const distinctStates = /(?<count>\d+) distinct states found/gv;
+const checkedModel = /Parsing file (?<file>\S+)[\s\S]*?generated, (?<count>\d+) distinct states found, 0 states left/gv;
+const skippedExport = /tla-ts (?:calls no|checks \d+ of|can't check)[^\n]*/gv;
 const outputLimit = 16_777_216;
 const smallestRealModel = 2;
 
@@ -43,19 +44,24 @@ const check = Effect.suspend(() => {
     : Effect.fail(new ModelCheckError({ reason: "the model checker reported a failure", cause: result.error ?? output }));
 });
 
-const stateCounts = (output: string) => [...output.matchAll(distinctStates)].map((match) => Number(match.groups?.["count"]));
+const checkedModels = (output: string) =>
+  [...output.matchAll(checkedModel)].map((match) => ({ name: path.posix.basename(match.groups?.["file"] ?? ""), states: Number(match.groups?.["count"]) }));
+
+const skippedExports = (output: string) => [...output.matchAll(skippedExport)].map((match) => match[0]);
 
 const judge = (output: string, modelCount: number) => {
   const passes = [...output.matchAll(passed)].length;
-  const counts = stateCounts(output);
+  const checked = checkedModels(output);
+  const skipped = skippedExports(output);
+  if (skipped.length > 0) return Effect.fail(new ModelCheckError({ reason: "the checker skipped part of a model", cause: skipped.join("\n") }));
   if (modelCount === 0) return Effect.fail(new ModelCheckError({ reason: "no model files were found" }));
   if (passes !== modelCount) {
     return Effect.fail(new ModelCheckError({ reason: `${String(passes)} of ${String(modelCount)} models passed` }));
   }
-  if (counts.some((count) => count < smallestRealModel)) {
+  if (checked.length !== modelCount || checked.some((model) => model.states < smallestRealModel)) {
     return Effect.fail(new ModelCheckError({ reason: "a model explored fewer than two states, so it checked nothing" }));
   }
-  return Effect.logInfo(`${String(modelCount)} models passed; distinct states per model: ${counts.join(", ")}`);
+  return Effect.logInfo(`${String(modelCount)} models passed; distinct states: ${checked.map((model) => `${model.name} ${String(model.states)}`).join(", ")}`);
 };
 
 const program = Effect.gen(function* verifyModels() {

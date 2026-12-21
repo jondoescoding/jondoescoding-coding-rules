@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import type { Catalogue } from "#catalogue";
-import { resetCss } from "#design-system";
-import { glyphPath, glyphViewBox } from "#glyph";
+import type { Catalogue } from "#features/catalogue";
+import { resetCss } from "#shared/design-system";
+import { glyphPath, glyphViewBox } from "#features/glyph";
 import { type Assets, Document } from "./document.tsx";
 import type { Page } from "./pages.tsx";
 

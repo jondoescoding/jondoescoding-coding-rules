@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphNode, RelatedSkill, SkillGraph } from "../../src/catalogue/catalogue.ts";
+import type { GraphEdge, GraphNode, RelatedSkill, SkillGraph } from "../../src/features/catalogue/catalogue.ts";
 import { dot, rounded, type Vector } from "./vectors.ts";
 
 export type Embedded = {

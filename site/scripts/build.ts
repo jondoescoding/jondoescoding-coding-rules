@@ -126,8 +126,8 @@ const writeData = (app: App, catalogue: Catalogue) =>
 const bundleEverything = Effect.all(
   [
     bundleScript("client", "src/app/client.ts", clientDir),
-    bundleScript("search-engine", "src/search/engine.entry.ts", path.join(workDir, "search")),
-    bundleScript("insights", "src/insights/island.entry.tsx", islandDir),
+    bundleScript("search-engine", "src/features/search/engine.entry.ts", path.join(workDir, "search")),
+    bundleScript("insights", "src/features/insights/island.entry.tsx", islandDir),
     bundleServer,
   ],
   { concurrency: 1 },

@@ -4,7 +4,7 @@ export type Launch = { readonly tag: "ready"; readonly file: string; readonly ar
 
 export const repository = "jondoescoding/jondoescoding-coding-rules";
 
-const unsafeForCmd = /["%^&\|<>!\r\n]/v;
+const unsafeForCmd = /["%^\u0026\|<>!\r\n]/v;
 
 const quoted = (value: string) => `"${value}"`;
 

@@ -15,6 +15,7 @@
   "ignorePatterns": ["bin", "node_modules"],
   "rules": {
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "detectObjects": true, "enforceConst": true }],
+    "eslint/new-cap": ["error", { "capIsNew": false }],
     "eslint/curly": ["error", "multi-line"],
     "unicorn/switch-case-braces": ["error", "avoid"],
     "typescript/consistent-type-definitions": ["error", "type"],
@@ -49,6 +50,14 @@
     "typescript/prefer-readonly-parameter-types": "off"
   },
   "overrides": [
+    {
+      "files": ["**/*.tla.ts"],
+      "rules": { "eslint/no-magic-numbers": "off" }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": { "node/no-sync": "off" }
+    },
     {
       "files": ["vite.config.ts"],
       "rules": { "import/no-default-export": "off" }

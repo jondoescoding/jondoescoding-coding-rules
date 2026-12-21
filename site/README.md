@@ -10,7 +10,8 @@ npm run dev            # dev server
 npm run build          # dist/ and .vercel/output/
 npm run preview        # serve the build with the API on http://localhost:4173
 npm run preview:worst  # worst-case, one-skill and empty catalogues on http://localhost:4174
-npm run check          # skills, typecheck, lint, source rules, models, build
+npm run check          # skills, typecheck (tsgo), lint, source rules, tests, models, build
+npm test               # rate limit tests against a fake Redis
 npm run lighthouse     # 100 in every category, mobile and desktop
 ```
 
@@ -20,10 +21,14 @@ The build reads every `SKILL.md`, embeds it with a small sentence model to work 
 
 `/api/install`, `/api/view` and `/api/insights` are Vercel Functions that keep counters in Upstash Redis. They read `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Without them the site still works and the Insights tab says counting is off.
 
+Installs and page views are capped per skill: 20 installs a minute and 2,000 a day, 120 views a minute and 20,000 a day. A request past a cap gets a 429 and is not counted. The cap is one counter per skill and time window, so nothing about the caller is stored.
+
 Stored per skill: installs per day, installs per agent, installs per package version, page views per day, and the first and last install time. No IP address or other personal data is stored or logged. Each request writes one JSON line to stdout.
 
 ## Rules the checks enforce
 
-- Styles use StyleX tokens. Numbers live only in `*.stylex.ts`, `*.tokens.ts` and `*.tla.ts` files.
-- No comments. Code is grouped by feature under `src/<name>` and imported through `#name`.
-- Each piece of stateful browser logic is a state machine with a tla-ts model beside it (`*.tla.ts`).
+- Styles use StyleX `defineVars` tokens. `defineConsts` is allowed for media queries only. Numbers live only in `*.stylex.ts`, `*.tokens.ts` and `*.tla.ts` files.
+- Code is grouped by feature under `src/features/<name>` and imported through `#features/<name>`. Code used by every feature is in `src/shared` and may not import a feature. `src/app` puts the pages together.
+- No comments, no `any`, no `as` casts other than `as const`, no non-null `!`.
+- Each state machine ends its `switch` with a `never` check, and has a tla-ts model beside it (`*.tla.ts`). Search ranking, glyph drawing, event validation, counting and the rate limit have models too.
+- A skill by another author must name its licence and source; an MIT one must carry its `LICENSE` file. No skill may have a `references` folder.

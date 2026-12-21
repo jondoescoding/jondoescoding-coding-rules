@@ -1,9 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
-import { siteOrigin, type Catalogue } from "#catalogue";
-import { fontFaceCss, fontFiles } from "#design-system";
-import { Footer, Header } from "#navigation";
-import { color, fontFamily, lineHeight, measure } from "../design-system/tokens.stylex.ts";
+import { siteOrigin, type Catalogue } from "#features/catalogue";
+import { fontFaceCss, fontFiles, palette } from "#shared/design-system";
+import { Footer, Header } from "#features/navigation";
+import { color, fontFamily, lineHeight, measure } from "../shared/design-system/tokens.stylex.ts";
 import type { PageMeta } from "./pages.tsx";
 
 const styles = stylex.create({
@@ -42,8 +42,6 @@ type DocumentProps = {
   readonly children: ReactNode;
 };
 
-const themeColor = "#141415";
-
 export const Document = ({ meta, path, assets, resetCss, catalogue, children }: DocumentProps) => (
   <html lang="en" {...stylex.props(styles.html)}>
     <head>
@@ -51,7 +49,7 @@ export const Document = ({ meta, path, assets, resetCss, catalogue, children }: 
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
       <title>{meta.title}</title>
       <meta name="description" content={meta.description} />
-      <meta name="theme-color" content={themeColor} />
+      <meta name="theme-color" content={palette.ground} />
       <meta name="color-scheme" content="dark" />
       <link rel="canonical" href={`${siteOrigin}${path}`} />
       <meta property="og:title" content={meta.title} />

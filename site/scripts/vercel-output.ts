@@ -33,7 +33,7 @@ const securityHeaders = {
 const step = <A>(name: string, run: () => Promise<A>) => Effect.tryPromise({ try: run, catch: (cause) => new OutputError({ step: name, cause }) });
 
 const entryOf = (name: string, skills: readonly string[]) =>
-  `import { ${name}Handler } from ${JSON.stringify(path.join(root, "src/events/index.ts").replaceAll("\\", "/"))};\nexport default ${name}Handler(${JSON.stringify(skills)});\n`;
+  `import { ${name}Handler } from ${JSON.stringify(path.join(root, "src/features/events/index.ts").replaceAll("\\", "/"))};\nexport default ${name}Handler(${JSON.stringify(skills)});\n`;
 
 const bundleFunction = (name: string, skills: readonly string[]) =>
   step(`bundle function ${name}`, async () => {
