@@ -21,7 +21,7 @@ const styles = stylex.create({
     flex: flex.fill,
     minWidth: space.none,
     whiteSpace: "pre-wrap",
-    overflowWrap: "anywhere",
+    wordBreak: "break-all",
     fontFamily: fontFamily.mono,
     fontSize: fontSize.md,
     lineHeight: lineHeight.relaxed,

@@ -25,9 +25,15 @@ pre-push:
     - name: models
       root: site/
       run: npm run verify:models
+    - name: site tests
+      root: site/
+      run: npm test
     - name: site build
       root: site/
       run: npm run build
     - name: wrapper tests
       root: packages/jondoescoding-skills/
       run: npm test
+    - name: wrapper models
+      root: packages/jondoescoding-skills/
+      run: npm run verify:models
