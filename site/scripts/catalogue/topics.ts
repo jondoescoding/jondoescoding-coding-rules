@@ -1,4 +1,4 @@
-import type { Topic } from "../../src/catalogue/catalogue.ts";
+import type { Topic } from "../../src/features/catalogue/catalogue.ts";
 import type { SkillFile } from "../skill-files.ts";
 
 const separators = /[^a-z0-9]+/gv;

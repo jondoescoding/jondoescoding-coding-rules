@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import type { SkillDates } from "../../src/catalogue/catalogue.ts";
+import type { SkillDates } from "../../src/features/catalogue/catalogue.ts";
 import { repositoryRoot } from "../skill-files.ts";
 
 const git = (args: readonly string[]): string => {

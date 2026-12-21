@@ -1,11 +1,11 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
-import { paths, type Catalogue } from "#catalogue";
-import { Container, interactive, text } from "#design-system";
-import { HomePage, homeMeta } from "#home";
-import { SkillPage, skillMeta } from "#skill";
-import { TopicPage, topicMeta, TopicsPage, topicsMeta } from "#topics";
-import { space } from "../design-system/tokens.stylex.ts";
+import { paths, type Catalogue } from "#features/catalogue";
+import { Container, interactive, text } from "#shared/design-system";
+import { HomePage, homeMeta } from "#features/home";
+import { SkillPage, skillMeta } from "#features/skill";
+import { TopicPage, topicMeta, TopicsPage, topicsMeta } from "#features/topics";
+import { space } from "../shared/design-system/tokens.stylex.ts";
 
 export type PageMeta = {
   readonly title: string;

@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { Catalogue, Skill } from "../../src/catalogue/catalogue.ts";
+import type { Catalogue, Skill } from "../../src/features/catalogue/catalogue.ts";
 import { loadSkillFiles, type SkillFile } from "../skill-files.ts";
 import { datesFor, ensureHistory } from "./dates.ts";
 import { loadEmbedder, type Embed } from "./embed.ts";

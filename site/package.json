@@ -8,7 +8,8 @@
     "node": ">=24"
   },
   "imports": {
-    "#*": "./src/*/index.ts"
+    "#features/*": "./src/features/*/index.ts",
+    "#shared/*": "./src/shared/*/index.ts"
   },
   "scripts": {
     "dev": "node scripts/catalogue.ts && vite",

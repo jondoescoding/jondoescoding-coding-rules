@@ -86,7 +86,7 @@
       }
     },
     {
-      "files": ["src/events/**"],
+      "files": ["src/features/events/**"],
       "rules": { "import/no-nodejs-modules": "off", "node/no-process-env": "off" }
     },
     {
