@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -86,7 +86,6 @@ const write = (file: string, content: string) =>
 
 const copyStatic = (app: App) =>
   step("copy static files", async () => {
-    await cp(path.join(root, "public"), outDir, { recursive: true });
     await Promise.all(
       Object.values(app.fontFiles).map(async (font) => {
         const target = path.join(outDir, font.href);
