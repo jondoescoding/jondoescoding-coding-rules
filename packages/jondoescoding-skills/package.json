@@ -18,7 +18,7 @@
     "url": "git+https://github.com/jondoescoding/jondoescoding-coding-rules.git",
     "directory": "packages/jondoescoding-skills"
   },
-  "homepage": "https://jondoescoding-skills.vercel.app",
+  "homepage": "https://skills.jondoescoding.com",
   "keywords": [
     "agent-skills",
     "skills",

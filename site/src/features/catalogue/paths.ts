@@ -7,7 +7,7 @@ export const repositoryUrl = `https://github.com/${repository}`;
 
 export const wrapperPackage = "jondoescoding-skills";
 
-export const siteOrigin = "https://jondoescoding-skills.vercel.app";
+export const siteOrigin = "https://skills.jondoescoding.com";
 
 export const paths = {
   home: "/",

@@ -4,7 +4,7 @@ Skills I use with coding agents. Each one is a folder with a `SKILL.md` that an 
 
 ## Install
 
-Browse them at https://jondoescoding-skills.vercel.app.
+Browse them at https://skills.jondoescoding.com.
 
 One skill:
 

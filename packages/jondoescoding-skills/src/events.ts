@@ -1,4 +1,4 @@
-export const defaultEventsUrl = "https://jondoescoding-skills.vercel.app/api/install";
+export const defaultEventsUrl = "https://skills.jondoescoding.com/api/install";
 
 const timeout = 4000;
 
