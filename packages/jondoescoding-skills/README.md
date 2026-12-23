@@ -1,6 +1,6 @@
 # jondoescoding-skills
 
-Install one of [Jon's agent skills](https://jondoescoding-skills.vercel.app) with one command.
+Install one of [Jon's agent skills](https://skills.jondoescoding.com) with one command.
 
 ```bash
 npx jondoescoding-skills add <skill>
