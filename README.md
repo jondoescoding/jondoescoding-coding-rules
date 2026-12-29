@@ -12,7 +12,7 @@ One skill:
 npx jondoescoding-skills add <name>
 ```
 
-That command runs the skills CLI for you and sends one anonymous install count (see [packages/jondoescoding-skills](packages/jondoescoding-skills)). It is not on npm yet. The plain skills CLI works today:
+That command runs the skills CLI for you and sends one anonymous install count (see [packages/jondoescoding-skills](packages/jondoescoding-skills)). The plain skills CLI works too:
 
 ```bash
 npx skills add jondoescoding/jondoescoding-coding-rules --skill <name>
